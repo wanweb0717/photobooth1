@@ -48,12 +48,19 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
 #shut:disabled{opacity:.4}
 .rw{display:flex;justify-content:center;margin:6px 0 14px}
 #out{max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 10px 40px #0008}
-input[type=text]{flex:1;min-width:0;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);font:inherit}
+input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);font:inherit}
 .tray{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
 .tray button{flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:26px;cursor:pointer;scroll-snap-align:start}
 .ctl{display:flex;gap:8px;margin-top:8px}
 .ctl button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--acc);background:#3a1f33;color:#fff;font:inherit;font-size:18px;cursor:pointer}
 .hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+.thumb{width:56px;height:56px;border-radius:8px;object-fit:contain;flex:none;background:repeating-conic-gradient(#3a3149 0 25%,#241e30 0 50%) 50%/12px 12px}
+.fr{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}
+.fr .t{flex:1;min-width:0}.fr .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr .t span{font-size:12px;color:var(--mut)}
+.fr .acts{display:flex;flex-direction:column;gap:6px}
+.mini{border:1.5px solid var(--line);background:#241e30;color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}
+.admin-link{display:block;margin:28px auto 0;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.err{color:#ff8aa8;font-size:14px;margin-top:8px;min-height:20px}
 .hidden{display:none!important}
 </style>
 
@@ -80,6 +87,7 @@ input[type=text]{flex:1;min-width:0;width:100%;background:var(--card);border:1.5
 
   <button class="btn" id="start">Buka kamera</button>
   <p class="note">Kamera akan diminta kebenaran. Jika kamera langsung tidak dibenarkan di sini, app akan buka kamera telefon anda untuk setiap gambar.</p>
+  <button class="admin-link" id="adminBtn">⚙ Pengurusan</button>
 </section>
 
 <section class="screen" id="booth">
@@ -126,6 +134,8 @@ input[type=text]{flex:1;min-width:0;width:100%;background:var(--card);border:1.5
   <div class="row" style="flex-wrap:nowrap;margin-top:12px"><input type="text" id="txt" maxlength="20" placeholder="Teks di atas gambar"><button class="chip" id="addTxt" style="flex:none">+ Teks</button></div>
   <div class="row" id="txtColors" style="margin-top:8px"></div>
 
+  <div id="frameBox" class="hidden"><h2>Bingkai khas</h2><div class="row" id="frames2"></div></div>
+
   <h2>Templat</h2>
   <div class="row" id="layouts2"></div>
   <h2>Penapis</h2>
@@ -137,6 +147,40 @@ input[type=text]{flex:1;min-width:0;width:100%;background:var(--card);border:1.5
   <button class="btn sec hidden" id="share">Kongsi</button>
   <button class="btn sec" id="again">Ambil semula</button>
   <p class="note" id="dlnote"></p>
+</section>
+
+<section class="screen" id="pin">
+  <h1 style="font-size:24px" id="pinTitle">Pengurusan</h1>
+  <p class="sub" id="pinSub"></p>
+  <input type="password" inputmode="numeric" id="pin1" maxlength="8" placeholder="PIN" autocomplete="off">
+  <input type="password" inputmode="numeric" id="pin2" maxlength="8" placeholder="Sahkan PIN" autocomplete="off" class="hidden" style="margin-top:8px">
+  <div class="err" id="pinErr"></div>
+  <button class="btn" id="pinOk">Masuk</button>
+  <button class="btn sec" id="pinBack">Batal</button>
+</section>
+
+<section class="screen" id="admin">
+  <div class="top">
+    <button class="ib" id="aBack" aria-label="Kembali">←</button>
+    <div style="color:var(--mut);font-size:14px">Pengurusan bingkai</div>
+    <span style="width:44px"></span>
+  </div>
+  <h2>Tambah bingkai baharu</h2>
+  <p class="hint" style="margin:0 0 8px">Pilih templat yang bingkai ini untuk. Saiz bingkai berbeza bagi setiap templat.</p>
+  <div class="row" id="aLayouts"></div>
+  <p class="hint" id="aSize"></p>
+  <button class="mini" id="aGuide" style="margin-top:8px">⬇ Muat turun panduan saiz</button>
+  <div class="row" style="flex-wrap:nowrap;margin-top:14px"><input type="text" id="aName" maxlength="30" placeholder="Nama bingkai (cth: Majlis Sara & Ali)"></div>
+  <button class="btn sec" id="aPick" style="margin-top:10px">Pilih fail bingkai (PNG)</button>
+  <input type="file" id="aFile" accept="image/png,image/webp" class="hidden">
+  <p class="hint">Kawasan gambar mesti lutsinar (PNG). Bingkai diletak di atas gambar pelanggan.</p>
+  <div class="row" id="aDefRow" style="margin-top:8px"></div>
+  <button class="btn" id="aSave" style="margin-top:14px">Simpan bingkai</button>
+  <div class="err" id="aMsg"></div>
+  <h2>Bingkai tersimpan</h2>
+  <div id="aList"></div>
+  <p class="note">Bingkai disimpan dalam pelayar peranti ini sahaja. Jika data pelayar dipadam, bingkai hilang. Simpan fail asal anda.</p>
+  <button class="btn sec" id="aPin">Tukar PIN</button>
 </section>
 
 </div>
@@ -180,7 +224,7 @@ tebal:['Tebal','400','Impact,"Arial Black",system-ui,sans-serif']
 };
 const EMOJIS=['❤️','💖','⭐','✨','🎀','🌸','😎','🥰','😂','🎉','👑','🔥','🌈','🐱','🐶','🐰','🍓','🎈','💋','🕶️','🌙','🎄','🎆','🤍'];
 const TXTCOL=[['#ffffff','Putih'],['#111111','Hitam'],['#ff4f8b','Jambu'],['#ffd23f','Kuning']];
-const cfg={layout:'strip4',filter:'none',theme:0,delay:3,caption:'Photobooth',font:'sans',showDate:true,sound:true,voice:true,txtColor:'#ffffff'};
+const cfg={layout:'strip4',filter:'none',theme:0,delay:3,caption:'Photobooth',font:'sans',showDate:true,sound:true,voice:true,txtColor:'#ffffff',frameId:null,aDef:false};
 let shots=[],stream=null,facing='user',busy=false,cancel=false;
 let stickers=[],selIdx=-1,base=null;
 const vid=$('#vid');
@@ -403,6 +447,10 @@ function renderBase(){
       if(!shots[i])continue;
       x.save();rr(x,dx,dy,pw,ph,film?4:10);x.clip();drawFiltered(x,shots[i],dx,dy,pw,ph);x.restore();
     }
+  }
+  drawFrame(x,W,H);
+  for(let k=0;k<cp;k++){
+    const x0=padX+k*(bw+blockGap);
     /* caption per block */
     const F=FONTS[cfg.font],cx=x0+bw/2,fy=H-foot+foot/2;
     x.fillStyle=fg;x.textAlign='center';x.textBaseline='alphabetic';
@@ -535,7 +583,8 @@ function finish(){
   stopCam();try{speechSynthesis.cancel()}catch(e){}
   stickers=[];selIdx=-1;updateCtl();
   $('#cap').value=cfg.caption;
-  chips($('#layouts2'),layoutItems(shots.length),()=>cfg.layout,v=>{cfg.layout=v;renderBase()},layRender);
+  pickDefault();refreshFrames();
+  chips($('#layouts2'),layoutItems(shots.length),()=>cfg.layout,v=>{cfg.layout=v;pickDefault();refreshFrames();renderBase()},layRender);
   chips($('#filters2'),filterItems,()=>cfg.filter,v=>{cfg.filter=v;renderBase()});
   chips($('#themes2'),themeItems,()=>cfg.theme,v=>{cfg.theme=v;renderBase()},swRender);
   chips($('#fonts'),Object.keys(FONTS).map(k=>[k,FONTS[k][0]]),()=>cfg.font,v=>{cfg.font=v;renderBase()});
@@ -570,6 +619,157 @@ $('#share').onclick=async()=>{
     else $('#dlnote').textContent='Perkongsian tidak disokong. Guna Muat turun.';
   }catch(e){}
 };
+/* ================= BINGKAI KHAS + PENGURUSAN ================= */
+let framesCache=[];
+function geomOf(key){
+  const L=LAYOUTS[key],cp=L.copies||1,film=L.style==='film',pol=L.style==='polaroid';
+  const pw=L.pw,ph=pw*3/4,pad=pol?44:36,gap=film?10:24,foot=L.foot||130,rows=Math.ceil(L.n/L.cols);
+  const padX=film?84:pad,bw=L.cols*pw+(L.cols-1)*gap,blockGap=44;
+  const W=padX*2+cp*bw+(cp-1)*blockGap,H=pad*2+rows*ph+(rows-1)*gap+foot,wins=[];
+  for(let k=0;k<cp;k++)for(let i=0;i<L.n;i++)wins.push({x:padX+k*(bw+blockGap)+(i%L.cols)*(pw+gap),y:pad+Math.floor(i/L.cols)*(ph+gap),w:pw,h:ph});
+  return{W,H,wins};
+}
+function curFrame(){return framesCache.find(f=>f.id===cfg.frameId&&f.layout===cfg.layout)||null}
+function drawFrame(x,W,H){const f=curFrame();if(f&&f.img&&f.img.complete&&f.img.naturalWidth)x.drawImage(f.img,0,0,W,H)}
+const framesFor=()=>framesCache.filter(f=>f.layout===cfg.layout);
+function pickDefault(){const d=framesFor().find(f=>f.def);cfg.frameId=d?d.id:null}
+function refreshFrames(){
+  const list=framesFor();$('#frameBox').classList.toggle('hidden',!list.length);
+  if(!list.length)return;
+  chips($('#frames2'),[[null,'Tiada']].concat(list.map(f=>[f.id,'🖼️ '+f.name+(f.def?' ⭐':'')])),()=>cfg.frameId,v=>{cfg.frameId=v;renderBase()});
+}
+/* IndexedDB */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('photobooth-frames',1);r.onupgradeneeded=()=>r.result.createObjectStore('frames',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbtx(mode,fn){
+  const db=await idb();
+  return new Promise((res,rej)=>{const t=db.transaction('frames',mode),q=fn(t.objectStore('frames'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+}
+const dbAll=()=>dbtx('readonly',s=>s.getAll());
+const dbPut=r=>dbtx('readwrite',s=>s.put(r));
+const dbDel=id=>dbtx('readwrite',s=>s.delete(id));
+async function loadFrames(){
+  let recs=[];
+  try{recs=(await dbAll())||[]}catch(e){recs=[]}
+  framesCache.forEach(f=>URL.revokeObjectURL(f.url));
+  framesCache=await Promise.all(recs.sort((a,b)=>a.ts-b.ts).map(async r=>{
+    const url=URL.createObjectURL(r.blob),img=new Image();img.src=url;
+    try{await img.decode()}catch(e){}
+    return Object.assign({},r,{url,img});
+  }));
+  if(!framesFor().some(f=>f.id===cfg.frameId))pickDefault();
+  refreshFrames();renderAdminList();
+  if($('#result').classList.contains('on'))renderBase();
+}
+function saveBlob(b,name,note){
+  return (async()=>{
+    try{const d=window.claude&&claude.use?await claude.use('downloads'):null;if(d){await d.save({filename:name,data:b});return}}catch(e){}
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){if(note)note.textContent='Muat turun tidak disokong di sini.'}
+  })();
+}
+/* PIN */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+async function hashPin(p){
+  try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pb:'+p));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+  catch(e){return'plain:'+p}
+}
+function openPin(){
+  const has=!!lsGet('pb_pin');
+  $('#pinTitle').textContent=has?'Masukkan PIN':'Cipta PIN pengurusan';
+  $('#pinSub').textContent=has?'Hanya pengurus boleh masuk ke sini.':'Pilih PIN 4 hingga 8 digit. Anda perlukannya setiap kali masuk.';
+  $('#pin2').classList.toggle('hidden',has);$('#pinOk').textContent=has?'Masuk':'Simpan PIN';
+  $('#pin1').value='';$('#pin2').value='';$('#pinErr').textContent='';
+  show('pin');setTimeout(()=>$('#pin1').focus(),50);
+}
+$('#adminBtn').onclick=openPin;
+$('#pinBack').onclick=()=>show('setup');
+$('#pinOk').onclick=async()=>{
+  const v=$('#pin1').value,has=!!lsGet('pb_pin'),err=$('#pinErr');
+  if(!/^\d{4,8}$/.test(v)){err.textContent='PIN mesti 4 hingga 8 digit.';return}
+  if(!has){
+    if(v!==$('#pin2').value){err.textContent='PIN tidak sama.';return}
+    lsSet('pb_pin',await hashPin(v));enterAdmin();
+  }else{
+    if(await hashPin(v)===lsGet('pb_pin'))enterAdmin();else err.textContent='PIN salah.';
+  }
+};
+$('#pin1').onkeydown=$('#pin2').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
+$('#aPin').onclick=()=>{lsSet('pb_pin',null);openPin()};
+/* Admin screen */
+const adm={layout:'strip4',file:null};
+function enterAdmin(){show('admin');showSize();renderAdminList()}
+function showSize(){const g=geomOf(adm.layout);$('#aSize').textContent='Saiz bingkai untuk templat ini: '+g.W+' × '+g.H+' px.'}
+chips($('#aLayouts'),layoutItems(),()=>adm.layout,v=>{adm.layout=v;showSize()},layRender);
+toggleChip($('#aDefRow'),'aDef','⭐ Jadikan lalai (dipakai automatik)');
+$('#aBack').onclick=()=>show('setup');
+$('#aGuide').onclick=async()=>{
+  const g=geomOf(adm.layout),c=document.createElement('canvas');c.width=g.W;c.height=g.H;
+  const x=c.getContext('2d');x.fillStyle='#e8e8e8';x.fillRect(0,0,g.W,g.H);
+  x.fillStyle='#ff4fd8';x.textAlign='center';x.textBaseline='middle';
+  g.wins.forEach((w,i)=>{x.fillStyle='#ff4fd8';x.fillRect(w.x,w.y,w.w,w.h);x.fillStyle='#fff';x.font='700 48px system-ui,sans-serif';x.fillText('GAMBAR '+(i+1),w.x+w.w/2,w.y+w.h/2)});
+  x.fillStyle='#777';x.font='600 30px system-ui,sans-serif';x.fillText('Kawasan merah jambu = gambar. Jadikan lutsinar.',g.W/2,g.H-34);
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));
+  saveBlob(b,'panduan-'+adm.layout+'-'+g.W+'x'+g.H+'.png',$('#aMsg'));
+};
+$('#aPick').onclick=()=>$('#aFile').click();
+$('#aFile').onchange=e=>{
+  adm.file=e.target.files&&e.target.files[0]||null;
+  $('#aPick').textContent=adm.file?'📎 '+adm.file.name:'Pilih fail bingkai (PNG)';
+  if(adm.file&&!$('#aName').value.trim())$('#aName').value=adm.file.name.replace(/\.[^.]+$/,'').slice(0,30);
+};
+function msg(t,ok){const m=$('#aMsg');m.textContent=t;m.style.color=ok?'#8be28b':'#ff8aa8'}
+$('#aSave').onclick=async()=>{
+  if(!adm.file){msg('Pilih fail bingkai dahulu.');return}
+  const name=$('#aName').value.trim()||'Bingkai';
+  const g=geomOf(adm.layout);
+  const url=URL.createObjectURL(adm.file),img=new Image();
+  try{img.src=url;await img.decode()}catch(e){URL.revokeObjectURL(url);msg('Fail ini bukan gambar yang sah.');return}
+  const c=document.createElement('canvas');c.width=g.W;c.height=g.H;const x=c.getContext('2d');
+  x.drawImage(img,0,0,g.W,g.H);const ratio=(img.naturalWidth/img.naturalHeight)/(g.W/g.H);URL.revokeObjectURL(url);
+  /* semak ada kawasan lutsinar di tempat gambar */
+  let clear=0;
+  g.wins.forEach(w=>{const a=x.getImageData(Math.round(w.x+w.w/2),Math.round(w.y+w.h/2),1,1).data[3];if(a<250)clear++});
+  if(!clear){msg('Bingkai ini tidak lutsinar di kawasan gambar, jadi gambar akan tertutup. Guna PNG dengan lubang lutsinar.');return}
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const rec={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,layout:adm.layout,def:!!cfg.aDef,blob,ts:Date.now()};
+  try{
+    if(rec.def)for(const f of framesCache)if(f.layout===adm.layout&&f.def)await dbPut({id:f.id,name:f.name,layout:f.layout,def:false,blob:f.blob,ts:f.ts});
+    await dbPut(rec);
+  }catch(e){msg('Tidak dapat simpan dalam pelayar ini (storan disekat).');return}
+  adm.file=null;$('#aFile').value='';$('#aPick').textContent='Pilih fail bingkai (PNG)';$('#aName').value='';
+  msg(Math.abs(ratio-1)>.03?'Disimpan. Nisbah fail tidak sama dengan saiz disyorkan, jadi bingkai diregangkan.':'Bingkai disimpan.',true);
+  await loadFrames();
+};
+function renderAdminList(){
+  const el=$('#aList');el.innerHTML='';
+  if(!framesCache.length){el.innerHTML='<p class="hint">Belum ada bingkai.</p>';return}
+  framesCache.forEach(f=>{
+    const d=document.createElement('div');d.className='fr';
+    const im=document.createElement('img');im.className='thumb';im.src=f.url;im.alt='';
+    const t=document.createElement('div');t.className='t';
+    const b=document.createElement('b');b.textContent=f.name;
+    const s=document.createElement('span');s.textContent=LAYOUTS[f.layout].label+(f.def?' · lalai ⭐':'');
+    t.appendChild(b);t.appendChild(s);
+    const a=document.createElement('div');a.className='acts';
+    const bd=document.createElement('button');bd.className='mini';bd.textContent=f.def?'Buang lalai':'⭐ Lalai';
+    bd.onclick=async()=>{
+      try{
+        for(const o of framesCache)if(o.layout===f.layout&&o.id!==f.id&&o.def)await dbPut({id:o.id,name:o.name,layout:o.layout,def:false,blob:o.blob,ts:o.ts});
+        await dbPut({id:f.id,name:f.name,layout:f.layout,def:!f.def,blob:f.blob,ts:f.ts});
+      }catch(e){}
+      loadFrames();
+    };
+    const bx=document.createElement('button');bx.className='mini';bx.textContent='Padam';
+    bx.onclick=async()=>{
+      if(bx.dataset.sure!=='1'){bx.dataset.sure='1';bx.textContent='Sahkan?';setTimeout(()=>{bx.dataset.sure='';bx.textContent='Padam'},3000);return}
+      try{await dbDel(f.id)}catch(e){}
+      if(cfg.frameId===f.id)cfg.frameId=null;loadFrames();
+    };
+    a.appendChild(bd);a.appendChild(bx);
+    d.appendChild(im);d.appendChild(t);d.appendChild(a);el.appendChild(d);
+  });
+}
+loadFrames();
 renderSlots();
 })();
 </script>
