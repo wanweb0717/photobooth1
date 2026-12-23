@@ -32,14 +32,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
 .note{font-size:13px;color:var(--mut);margin-top:12px}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;cursor:pointer}
-#count{position:absolute;top:14px;left:0;right:0;z-index:3;display:flex;justify-content:center;pointer-events:none}
-#cdisc{position:relative;width:clamp(58px,9vmin,86px);aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
-#cdisc svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-#cdisc .trk{fill:none;stroke:rgba(255,255,255,.25);stroke-width:6}
-#cdisc .prog{fill:none;stroke:#ffe9a8;stroke-width:6;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289}
-#cdisc.on .prog{animation:ring 1s linear forwards}
-@keyframes ring{to{stroke-dashoffset:0}}
-#cnum{font-size:clamp(26px,5vmin,40px);font-weight:700;color:#ffe9a8;line-height:1;text-shadow:0 2px 14px #0008}
+#count{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#cdisc{display:flex}
+#cnum{font-size:min(36vmin,260px);font-weight:200;color:#fff;line-height:1;opacity:0;text-shadow:0 2px 26px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+#cdisc.on #cnum{animation:cnt 1s ease-out forwards}
+@keyframes cnt{0%{opacity:0;transform:scale(1.3)}14%{opacity:.95;transform:scale(1)}100%{opacity:.1;transform:scale(.9)}}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.go{animation:fl .45s ease-out}
 @keyframes fl{0%{opacity:.95}100%{opacity:0}}
@@ -47,7 +44,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
 .slot{flex:1;min-width:0;max-height:15vh;aspect-ratio:var(--sa,1.3333);border-radius:10px;background:var(--card);border:1.5px dashed var(--line);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
 .slot.full{border-style:solid;border-color:var(--acc)}
 .shutter{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
-#shut{width:clamp(64px,10vmin,92px);height:clamp(64px,10vmin,92px);border-radius:50%;border:5px solid #fff;background:var(--acc);cursor:pointer}
+#shut{width:clamp(56px,calc(var(--bh,600px)*.13),96px);height:clamp(56px,calc(var(--bh,600px)*.13),96px);border-radius:50%;border:5px solid #fff;background:var(--acc);cursor:pointer}
 #shut:disabled{opacity:.4}
 .rw{display:flex;justify-content:center;margin:6px 0 14px}
 #out{max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 10px 40px #0008}
@@ -76,9 +73,9 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
 #booth .top{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;margin:0}
 #booth .ib{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #status{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff!important;padding:6px 14px;border-radius:999px;font-weight:600}
-#guide .side{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 12px 14px;background:linear-gradient(to top,rgba(0,0,0,.4),rgba(0,0,0,0))}
-#guide .slots{width:min(100%,420px)}
-#booth .slot{background-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.35);color:#ffe9a8;font-size:20px;font-weight:600;max-height:9vh}
+#guide .side{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 12px 14px;background:linear-gradient(to top,rgba(0,0,0,.42),rgba(0,0,0,0))}
+#guide .slots{width:min(100%,540px)}
+#booth .slot{background-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.35);color:#ffe9a8;font-size:20px;font-weight:600;max-height:calc(var(--bh,600px)*.2)}
 #booth .slot.full{border:2px solid #fff;border-style:solid;color:transparent}
 #booth .shutter{margin:0}
 #booth #shut{background:rgba(255,79,139,.6);border:5px solid rgba(255,255,255,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 24px #0006}
@@ -117,7 +114,7 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
   <video id="vid" playsinline muted autoplay></video>
   <div id="guide">
     <div class="msg hidden" id="nocam"><b>Kamera langsung tidak tersedia</b><span>Tekan butang bulat untuk ambil gambar guna kamera telefon.</span></div>
-    <div id="count"><div id="cdisc" class="hidden"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46"/></svg><span id="cnum"></span></div></div>
+    <div id="count"><div id="cdisc" class="hidden"><span id="cnum"></span></div></div>
     <div class="side">
       <div class="slots" id="slots"></div>
       <div class="shutter"><button id="shut" aria-label="Ambil gambar"></button></div>
@@ -233,7 +230,7 @@ tebal:['Tebal','400','Impact,"Arial Black",system-ui,sans-serif']
 };
 const EMOJIS=['❤️','💖','⭐','✨','🎀','🌸','😎','🥰','😂','🎉','👑','🔥','🌈','🐱','🐶','🐰','🍓','🎈','💋','🕶️','🌙','🎄','🎆','🤍'];
 const TXTCOL=[['#ffffff','Putih'],['#111111','Hitam'],['#ff4f8b','Jambu'],['#ffd23f','Kuning']];
-const cfg={layout:'strip3',delay:3,caption:'Photobooth',font:'sans',showDate:true,txtColor:'#ffffff',frameId:null};
+const cfg={layout:'strip3',delay:5,caption:'Photobooth',font:'sans',showDate:true,txtColor:'#ffffff',frameId:null};
 let shots=[],stream=null,facing='user',busy=false,cancel=false;
 let stickers=[],selIdx=-1,base=null,framesCache=[];
 const vid=$('#vid');
@@ -241,13 +238,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-function saveSettings(){lsSet('pb_cfg',JSON.stringify({layout:cfg.layout,delay:cfg.delay,frameId:cfg.frameId}))}
+function saveSettings(){lsSet('pb_cfg',JSON.stringify({v:2,layout:cfg.layout,delay:cfg.delay,frameId:cfg.frameId}))}
 let hadSettings=false;
 try{
   const o=JSON.parse(lsGet('pb_cfg')||'null');
   if(o){
     if(LAYOUTS[o.layout])cfg.layout=o.layout;
-    if([0,3,5,10].indexOf(o.delay)>=0)cfg.delay=o.delay;
+    if(o.v===2&&[0,3,5,10].indexOf(o.delay)>=0)cfg.delay=o.delay;
     cfg.frameId=o.frameId||null;hadSettings=true;
   }
 }catch(e){}
@@ -258,10 +255,10 @@ function fitStage(){
   const g=$('#guide');
   if(!g||!$('#booth').classList.contains('on'))return;
   const a=parseFloat(g.dataset.a)||1.3333,vw=document.documentElement.clientWidth,vh=window.innerHeight;
-  const ax=12,ay=72,aw=vw-24,ah=vh-ay-12;
+  const ax=6,ay=8,aw=vw-12,ah=vh-ay-26;
   if(aw<50||ah<50)return;
   const w=Math.min(aw,ah*a),h=w/a;
-  g.style.width=Math.floor(w)+'px';g.style.height=Math.floor(h)+'px';
+  g.style.width=Math.floor(w)+'px';g.style.height=Math.floor(h)+'px';g.style.setProperty('--bh',Math.floor(h)+'px');
   g.style.left=Math.round(ax+(aw-w)/2)+'px';g.style.top=Math.round(ay+(ah-h)/2)+'px';
 }
 window.addEventListener('resize',fitStage);window.addEventListener('orientationchange',()=>setTimeout(fitStage,200));
