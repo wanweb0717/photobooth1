@@ -14,7 +14,7 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16p
 </head>
 <body>
 <style>
-#app{max-width:520px;margin:0 auto;padding:16px 16px 32px;min-height:100vh}
+#app{max-width:1200px;margin:0 auto;padding:16px;min-height:100vh;min-height:100dvh}
 .screen{display:none}.screen.on{display:block}
 h1{font-size:28px;margin:8px 0 2px;letter-spacing:-.5px}
 h1 span{color:var(--acc)}
@@ -35,15 +35,15 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
 .stage{position:relative;aspect-ratio:var(--a,1.3333);width:min(100%,calc(60vh * var(--a,1.3333)));margin:0 auto;background:#000;border-radius:20px;overflow:hidden;border:1.5px solid var(--line)}
 .stage video{width:100%;height:100%;object-fit:cover;display:block}
 .stage .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mut);gap:6px}
-#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:800;color:#fff;text-shadow:0 4px 30px #000a;pointer-events:none}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(34vw,34vh,200px);font-weight:800;color:#fff;text-shadow:0 4px 30px #000a;pointer-events:none}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.go{animation:fl .45s ease-out}
 @keyframes fl{0%{opacity:.95}100%{opacity:0}}
-.slots{display:flex;gap:8px;margin:14px 0}
-.slot{flex:1;aspect-ratio:4/3;border-radius:10px;background:var(--card);border:1.5px dashed var(--line);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.slots{display:flex;gap:8px;margin:0}
+.slot{flex:1;min-width:0;max-height:15vh;aspect-ratio:var(--sa,1.3333);border-radius:10px;background:var(--card);border:1.5px dashed var(--line);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
 .slot.full{border-style:solid;border-color:var(--acc)}
 .shutter{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
-#shut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--acc);cursor:pointer}
+#shut{width:clamp(76px,12vmin,110px);height:clamp(76px,12vmin,110px);border-radius:50%;border:5px solid #fff;background:var(--acc);cursor:pointer}
 #shut:disabled{opacity:.4}
 .rw{display:flex;justify-content:center;margin:6px 0 14px}
 #out{max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 10px 40px #0008}
@@ -64,6 +64,27 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
 .err{color:#ff8aa8;font-size:14px;margin-top:8px;min-height:20px}
 #aPrev{max-width:100%;max-height:50vh;border-radius:10px;border:1.5px solid var(--line);display:block;margin:12px auto 0}
 .hidden{display:none!important}
+#setup,#pin,#admin{max-width:560px;margin:0 auto}
+#setup.on{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px)}
+#booth.on{display:flex;flex-direction:column;height:calc(100vh - 32px);height:calc(100dvh - 32px)}
+.bmain{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.swrap{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.side{flex:none;display:flex;flex-direction:column;gap:12px}
+.rgrid{display:block}
+@media (min-width:700px){
+  h1{font-size:44px}.sub{font-size:18px}.btn{font-size:20px;padding:20px}.chip{font-size:16px}
+  #out{max-height:70vh}
+}
+@media (min-width:700px) and (orientation:landscape){
+  .bmain{flex-direction:row}
+  .side{flex:none;width:min(240px,24vw);justify-content:space-between;align-items:stretch}
+  .slots{flex:1;min-height:0;flex-direction:column}
+  .slot{flex:1 1 0;min-height:0;max-height:none;width:100%;aspect-ratio:auto}
+  .shutter{margin-top:0}
+  .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:28px;align-items:start}
+  .rleft{position:sticky;top:12px}
+  #out{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px)}
+}
 </style>
 
 <div id="app">
@@ -88,14 +109,20 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
     <div id="status" style="color:var(--mut);font-size:14px"></div>
     <button class="ib" id="flip" aria-label="Tukar kamera">⟲</button>
   </div>
+  <div class="bmain">
+  <div class="swrap">
   <div class="stage">
     <video id="vid" playsinline muted autoplay></video>
     <div class="msg hidden" id="nocam"><b>Kamera langsung tidak tersedia</b><span>Tekan butang bulat untuk ambil gambar guna kamera telefon.</span></div>
     <div id="count"></div>
     <div id="flash"></div>
   </div>
+  </div>
+  <div class="side">
   <div class="slots" id="slots"></div>
   <div class="shutter"><button id="shut" aria-label="Ambil gambar"></button></div>
+  </div>
+  </div>
   <input type="file" id="native" accept="image/*" capture="user" class="hidden">
 </section>
 
@@ -106,8 +133,8 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
     <div style="color:var(--mut);font-size:14px">Hasil anda</div>
     <span style="width:44px"></span>
   </div>
-  <div class="rw"><canvas id="out"></canvas></div>
-
+  <div class="rgrid"><div class="rleft"><div class="rw"><canvas id="out"></canvas></div></div>
+  <div class="rright">
   <h2>Stiker</h2>
   <div class="tray" id="tray"></div>
   <div class="ctl hidden" id="sctl">
@@ -134,6 +161,7 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
   <button class="btn sec hidden" id="share">Kongsi</button>
   <button class="btn sec" id="again">Ambil semula</button>
   <p class="note" id="dlnote"></p>
+  </div></div>
 </section>
 
 <!-- ========== PENGURUSAN: PIN ========== -->
@@ -218,7 +246,18 @@ try{
   }
 }catch(e){}
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='booth'){requestAnimationFrame(fitStage);setTimeout(fitStage,120)}}
+/* saiz paparan kamera ikut skrin: penuhkan ruang yang ada, kekalkan nisbah */
+function fitStage(){
+  const wrap=document.querySelector('.swrap'),st=document.querySelector('.stage');
+  if(!wrap||!st||!$('#booth').classList.contains('on'))return;
+  const a=parseFloat(st.style.getPropertyValue('--a'))||1.3333,cw=wrap.clientWidth,ch=wrap.clientHeight;
+  if(!cw||!ch)return;
+  const w=Math.min(cw,ch*a);
+  st.style.width=Math.floor(w)+'px';st.style.height=Math.floor(w/a)+'px';
+}
+window.addEventListener('resize',fitStage);window.addEventListener('orientationchange',()=>setTimeout(fitStage,200));
+try{new ResizeObserver(fitStage).observe(document.querySelector('.swrap'))}catch(e){}
 
 /* ---------- chips ---------- */
 function chips(el,items,get,set,render){
@@ -350,7 +389,10 @@ function winAspect(i){
 }
 function renderSlots(){
   const n=LAYOUTS[cfg.layout].n,el=$('#slots');el.innerHTML='';
-  document.querySelector('.stage').style.setProperty('--a',winAspect(Math.min(shots.length,n-1)).toFixed(4));
+  const asp=winAspect(Math.min(shots.length,n-1));
+  document.querySelector('.stage').style.setProperty('--a',asp.toFixed(4));
+  el.style.setProperty('--sa',Math.min(1.6,Math.max(.8,asp)).toFixed(3));
+  fitStage();
   for(let i=0;i<n;i++){
     const d=document.createElement('div');d.className='slot';
     if(shots[i]){d.classList.add('full');d.style.backgroundImage='url('+shots[i].toDataURL('image/jpeg',.5)+')'}else d.textContent=i+1;
