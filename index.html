@@ -68,6 +68,7 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
 /* ----- kamera skrin penuh dengan overlay ----- */
 #booth.on{position:fixed;inset:0;z-index:10;background:#111;display:block;overflow:hidden}
 #booth video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#exit{position:absolute;top:0;left:0;width:84px;height:84px;z-index:6}
 #guide{position:absolute;left:0;top:0;width:60vw;height:45vw;border:2px solid rgba(255,255,255,.75);border-radius:18px;box-shadow:0 0 0 200vmax rgba(0,0,0,.28);overflow:hidden}
 #guide .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ddd;gap:6px}
 #booth .top{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;margin:0}
@@ -121,11 +122,7 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
     </div>
   </div>
   <div id="flash"></div>
-  <div class="top">
-    <button class="ib" id="back" aria-label="Tutup">✕</button>
-    <div id="status"></div>
-    <button class="ib" id="flip" aria-label="Tukar kamera">⟲</button>
-  </div>
+  <div id="exit" aria-hidden="true"></div>
   <input type="file" id="native" accept="image/*" capture="user" class="hidden">
 </section>
 
@@ -192,6 +189,9 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
   <h2>Kiraan detik</h2>
   <div class="row" id="aDelays"></div>
 
+  <h2>Kamera</h2>
+  <div class="row" id="aFacing"></div>
+
   <h2>Bingkai event</h2>
   <div id="aList"></div>
   <button class="btn sec" id="aPick">+ Upload bingkai baharu (PNG)</button>
@@ -238,7 +238,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-function saveSettings(){lsSet('pb_cfg',JSON.stringify({v:2,layout:cfg.layout,delay:cfg.delay,frameId:cfg.frameId}))}
+function saveSettings(){lsSet('pb_cfg',JSON.stringify({v:2,layout:cfg.layout,delay:cfg.delay,frameId:cfg.frameId,facing:facing}))}
 let hadSettings=false;
 try{
   const o=JSON.parse(lsGet('pb_cfg')||'null');
@@ -246,6 +246,7 @@ try{
     if(LAYOUTS[o.layout])cfg.layout=o.layout;
     if(o.v===2&&[0,3,5,10].indexOf(o.delay)>=0)cfg.delay=o.delay;
     cfg.frameId=o.frameId||null;hadSettings=true;
+    if(o.facing==='environment')facing='environment';
   }
 }catch(e){}
 
@@ -382,7 +383,6 @@ async function openCam(){
   }catch(e){
     stream=null;vid.classList.add('hidden');$('#nocam').classList.remove('hidden');
   }
-  $('#flip').classList.toggle('hidden',!stream);
 }
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null}
 
@@ -402,7 +402,6 @@ function renderSlots(){
     if(shots[i]){d.classList.add('full');d.style.backgroundImage='url('+shots[i].toDataURL('image/jpeg',.5)+')'}else d.textContent=i+1;
     el.appendChild(d);
   }
-  $('#status').textContent=Math.min(shots.length+1,n)+' / '+n;
 }
 function grab(src,sw,sh,mirror){
   const a=winAspect(shots.length),M=1280;
@@ -469,8 +468,13 @@ $('#native').onchange=e=>{
 };
 async function enterBooth(){getAC();shots=[];show('booth');renderSlots();await openCam()}
 $('#start').onclick=enterBooth;
-$('#flip').onclick=async()=>{facing=facing==='user'?'environment':'user';await openCam()};
-$('#back').onclick=()=>{cancel=true;stopCam();show('setup')};
+/* keluar untuk kakitangan: tekan dan tahan sudut kiri atas 1.5 saat */
+(function(){
+  let tm=null;const z=$('#exit');
+  const stop=()=>{clearTimeout(tm);tm=null};
+  z.addEventListener('pointerdown',()=>{stop();tm=setTimeout(()=>{cancel=true;stopCam();show('setup')},1500)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>z.addEventListener(ev,stop));
+})();
 
 /* ---------- lukisan ---------- */
 function drawCover(x,raw,dx,dy,w,h){
@@ -733,6 +737,7 @@ function enterAdmin(){show('admin');renderAdminList()}
 function msg(t,ok){const m=$('#aMsg');m.textContent=t||'';m.style.color=ok?'#8be28b':'#ff8aa8'}
 chips($('#aLayouts'),Object.keys(LAYOUTS).map(k=>[k,LAYOUTS[k].label]),()=>cfg.layout,v=>{cfg.layout=v;saveSettings();renderSummary();if(adm.work)drawPrev()},layRender);
 chips($('#aDelays'),[[3,'3 saat'],[5,'5 saat'],[10,'10 saat'],[0,'Tiada']],()=>cfg.delay,v=>{cfg.delay=v;saveSettings();renderSummary()});
+chips($('#aFacing'),[['user','Depan (selfie)'],['environment','Belakang']],()=>facing,v=>{facing=v;saveSettings()});
 $('#aBack').onclick=()=>show('setup');
 $('#aDone').onclick=()=>{saveSettings();renderSummary();renderSlots();show('setup')};
 $('#aPick').onclick=()=>$('#aFile').click();
