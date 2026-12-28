@@ -50,7 +50,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
 #shut{width:clamp(56px,calc(var(--bh,600px)*.13),96px);height:clamp(56px,calc(var(--bh,600px)*.13),96px);border-radius:50%;border:5px solid #fff;background:var(--acc);cursor:pointer}
 #shut:disabled{opacity:.4}
 .rw{display:flex;justify-content:center;margin:6px 0 14px}
-#out{max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 10px 40px #0008}
+#out{display:block;border-radius:10px;box-shadow:0 10px 40px #0008}
 input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);font:inherit}
 .tray{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
 .tray button{flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:26px;cursor:pointer;scroll-snap-align:start}
@@ -91,12 +91,27 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
 .rgrid{display:block}
 @media (min-width:700px){
   h1{font-size:44px}.sub{font-size:18px}.btn{font-size:20px;padding:20px}.chip{font-size:16px}
-  #out{max-height:70vh}
 }
 @media (min-width:700px) and (orientation:landscape){
-  .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:28px;align-items:start}
-  .rleft{position:sticky;top:12px}
-  #out{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px)}
+}
+/* ----- skrin hasil: muat satu skrin, gambar di tengah ----- */
+#result.on{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+#result .top{margin-bottom:6px;flex:none}
+#result .rgrid{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#result .rleft{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden}
+#result .rw{margin:0;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#result .rright{flex:none;display:flex;flex-direction:column;min-height:0;max-height:42%}
+#result .rscroll{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+#result .ract{flex:none;display:flex;gap:10px;flex-wrap:wrap;padding-top:8px}
+#result .ract .btn{flex:1 1 150px;margin:0;padding:14px}
+#result .ract .note{flex:1 0 100%;margin:0}
+@media (orientation:landscape){
+  #result .rgrid{flex-direction:row;gap:24px;align-items:stretch}
+  #result .rleft{flex:1 1 0;width:0}
+  #result .rright{flex:none;width:440px;max-width:42vw;min-width:0;max-height:none;justify-content:center}
+  #result .rscroll{flex:0 1 auto}
+  #result .ract{flex-direction:column}
+  #result .ract .btn{flex:none}
 }
 </style>
 
@@ -139,8 +154,8 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
     <div style="color:var(--mut);font-size:14px">Hasil anda</div>
     <span style="width:44px"></span>
   </div>
-  <div class="rgrid"><div class="rleft"><div class="rw"><canvas id="out"></canvas></div></div>
-  <div class="rright">
+  <div class="rgrid"><div class="rleft"><div class="rw" id="rw"><canvas id="out"></canvas></div></div>
+  <div class="rright"><div class="rscroll">
   <h2>Stiker</h2>
   <div class="tray" id="tray"></div>
   <div class="ctl hidden" id="sctl">
@@ -162,12 +177,13 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
   <h2>Teks di atas gambar</h2>
   <div class="row" style="flex-wrap:nowrap"><input type="text" id="txt" maxlength="20" placeholder="Taip teks"><button class="chip" id="addTxt" style="flex:none">+ Teks</button></div>
   <div class="row" id="txtColors" style="margin-top:8px"></div>
-
+  </div>
+  <div class="ract">
   <button class="btn" id="dl">Muat turun gambar</button>
   <button class="btn sec hidden" id="share">Kongsi</button>
   <button class="btn sec" id="again">Ambil semula</button>
   <p class="note" id="dlnote"></p>
-  </div></div>
+  </div></div></div>
 </section>
 
 <!-- ========== PENGURUSAN: PIN ========== -->
@@ -261,7 +277,7 @@ try{
   }
 }catch(e){}
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='booth'){requestAnimationFrame(fitStage);setTimeout(fitStage,120)}}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='booth'){requestAnimationFrame(fitStage);setTimeout(fitStage,120)}if(id==='result'){requestAnimationFrame(fitOut);setTimeout(fitOut,120)}}
 /* kotak panduan: kawasan yang akan diambil, diletak dalam ruang kosong di antara butang overlay */
 function fitStage(){
   const g=$('#guide'),sf=$('#safe');
@@ -533,9 +549,17 @@ function renderBase(){
   }else x.fillText(txt,cx,fy+sz*.3);
   paint(true);
 }
+function fitOut(){
+  const c=$('#out'),rw=$('#rw');if(!c||!rw||!c.width||!$('#result').classList.contains('on'))return;
+  const bw=rw.clientWidth,bh=rw.clientHeight;if(!bw||!bh)return;
+  const k=Math.min(bw/c.width,bh/c.height);
+  c.style.width=Math.floor(c.width*k)+'px';c.style.height=Math.floor(c.height*k)+'px';
+}
+window.addEventListener('resize',()=>{fitOut();setTimeout(fitOut,150)});
 function paint(sel){
   const c=$('#out');if(!base)return;
   if(c.width!==base.width||c.height!==base.height){c.width=base.width;c.height=base.height}
+  fitOut();
   const x=c.getContext('2d');
   x.drawImage(base,0,0);
   drawStickers(x,c.width,c.height,sel);
