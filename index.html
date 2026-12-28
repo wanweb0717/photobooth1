@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Photobooth Mudah Alih</title>
 <meta name="claude:search" content="Aplikasi photobooth mudah alih untuk event. Pengurus pilih templat strip 3 atau grid 2x2, tetapkan kiraan detik dan muat naik bingkai PNG sendiri yang dikesan secara automatik. Pelanggan tekan buka kamera, ambil gambar dengan bunyi shutter, tambah stiker emoji yang boleh diseret dan teks, kemudian muat turun sebagai PNG. Rupa gelap dengan aksen merah jambu, direka untuk telefon dan tablet. Juga dikenali sebagai photo strip maker atau kotak foto.">
 <style>
@@ -66,34 +69,23 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
 #aPrev{max-width:100%;max-height:50vh;border-radius:10px;border:1.5px solid var(--line);display:block;margin:12px auto 0}
 .hidden{display:none!important}
 /* ----- kamera skrin penuh dengan overlay ----- */
-#booth.on{position:fixed;inset:0;z-index:10;background:#111;display:block;overflow:hidden;width:100%;height:100%;height:100dvh;touch-action:manipulation}
-#booth video{position:absolute;inset:0;width:100%;height:100%;height:100dvh;object-fit:cover}
-@supports (height: 100svh){
-  #booth.on,#booth video{height:100svh}
-}
-@supports (height: 100dvh){
-  #booth.on,#booth video{height:100dvh}
-}
+#booth.on{position:fixed;inset:0;z-index:10;background:#111;display:block;overflow:hidden}
+#booth video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #exit{position:absolute;top:0;left:0;width:84px;height:84px;z-index:6}
-#guide{position:absolute;left:0;top:0;width:60vw;height:45vw;border:2px solid rgba(255,255,255,.75);border-radius:18px;box-shadow:0 0 0 200vmax rgba(0,0,0,.28);overflow:hidden}
+#guide{position:absolute;inset:0;overflow:hidden}
+#safe{position:absolute;border:1.5px solid rgba(255,255,255,.55);border-radius:16px;pointer-events:none}
+#safe.off{display:none}
 #guide .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ddd;gap:6px}
-#booth .top{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));margin:0}
+#booth .top{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;margin:0}
 #booth .ib{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #status{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff!important;padding:6px 14px;border-radius:999px;font-weight:600}
-#guide .side{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 12px 14px;background:linear-gradient(to top,rgba(0,0,0,.42),rgba(0,0,0,0))}
+#guide .side{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px 12px max(18px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.42),rgba(0,0,0,0))}
 #guide .slots{width:min(100%,540px)}
 #booth .slot{background-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.35);color:#ffe9a8;font-size:20px;font-weight:600;max-height:calc(var(--bh,600px)*.2)}
 #booth .slot.full{border:2px solid #fff;border-style:solid;color:transparent}
 #booth .shutter{margin:0}
 #booth #shut{background:rgba(255,79,139,.6);border:5px solid rgba(255,255,255,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 24px #0006}
 #flash{position:absolute;inset:0;z-index:5}
-@media (orientation:landscape) and (min-width:700px){
-  #booth .top{top:max(10px,env(safe-area-inset-top))}
-  #guide{border-radius:16px}
-  #guide .side{padding:34px 14px max(12px,env(safe-area-inset-bottom))}
-  #booth .slots{gap:10px}
-  #booth .slot{max-height:18vh}
-}
 #setup,#pin,#admin{max-width:560px;margin:0 auto}
 #setup.on{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px)}
 .rgrid{display:block}
@@ -127,6 +119,7 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
 <section class="screen" id="booth">
   <video id="vid" playsinline muted autoplay></video>
   <div id="guide">
+    <div id="safe"></div>
     <div class="msg hidden" id="nocam"><b>Kamera langsung tidak tersedia</b><span>Tekan butang bulat untuk ambil gambar guna kamera telefon.</span></div>
     <div id="count"><div id="cdisc" class="hidden"><span id="cnum"></span></div></div>
     <div class="side">
@@ -205,6 +198,10 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
   <h2>Kamera</h2>
   <div class="row" id="aFacing"></div>
 
+  <h2>Garis panduan potongan</h2>
+  <div class="row" id="aGuide"></div>
+  <p class="hint">Kamera memenuhi seluruh skrin. Garis nipis menunjukkan kawasan yang kekal dalam gambar akhir.</p>
+
   <h2>Bingkai event</h2>
   <div id="aList"></div>
   <button class="btn sec" id="aPick">+ Upload bingkai baharu (PNG)</button>
@@ -243,7 +240,7 @@ tebal:['Tebal','400','Impact,"Arial Black",system-ui,sans-serif']
 };
 const EMOJIS=['❤️','💖','⭐','✨','🎀','🌸','😎','🥰','😂','🎉','👑','🔥','🌈','🐱','🐶','🐰','🍓','🎈','💋','🕶️','🌙','🎄','🎆','🤍'];
 const TXTCOL=[['#ffffff','Putih'],['#111111','Hitam'],['#ff4f8b','Jambu'],['#ffd23f','Kuning']];
-const cfg={layout:'strip3',delay:5,caption:'Photobooth',font:'sans',showDate:true,txtColor:'#ffffff',frameId:null};
+const cfg={layout:'strip3',delay:5,guide:false,caption:'Photobooth',font:'sans',showDate:true,txtColor:'#ffffff',frameId:null};
 let shots=[],stream=null,facing='user',busy=false,cancel=false;
 let stickers=[],selIdx=-1,base=null,framesCache=[];
 const vid=$('#vid');
@@ -251,7 +248,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-function saveSettings(){lsSet('pb_cfg',JSON.stringify({v:2,layout:cfg.layout,delay:cfg.delay,frameId:cfg.frameId,facing:facing}))}
+function saveSettings(){lsSet('pb_cfg',JSON.stringify({v:3,layout:cfg.layout,delay:cfg.delay,frameId:cfg.frameId,facing:facing,guide:cfg.guide}))}
 let hadSettings=false;
 try{
   const o=JSON.parse(lsGet('pb_cfg')||'null');
@@ -260,41 +257,24 @@ try{
     if(o.v===2&&[0,3,5,10].indexOf(o.delay)>=0)cfg.delay=o.delay;
     cfg.frameId=o.frameId||null;hadSettings=true;
     if(o.facing==='environment')facing='environment';
+    if(o.v===3&&typeof o.guide==='boolean')cfg.guide=o.guide;
   }
 }catch(e){}
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='booth'){requestAnimationFrame(fitStage);setTimeout(fitStage,120)}}
 /* kotak panduan: kawasan yang akan diambil, diletak dalam ruang kosong di antara butang overlay */
 function fitStage(){
-  const g=$('#guide'),booth=$('#booth');
-  if(!g||!booth.classList.contains('on'))return;
-
-  /* Gunakan saiz viewport sebenar selepas iPad selesai bertukar orientasi. */
-  const vv=window.visualViewport;
-  const vw=Math.round(vv?vv.width:document.documentElement.clientWidth);
-  const vh=Math.round(vv?vv.height:window.innerHeight);
-  const a=parseFloat(g.dataset.a)||1.3333;
-
-  /* Ruang selamat di tepi skrin, termasuk kawasan safe-area iPad. */
-  const landscape=vw>vh;
-  const insetL=landscape?12:8;
-  const insetR=landscape?12:8;
-  const insetT=Math.max(12,landscape?10:8);
-  const insetB=Math.max(16,landscape?14:12);
-  const aw=Math.max(0,vw-insetL-insetR);
-  const ah=Math.max(0,vh-insetT-insetB);
-  if(aw<50||ah<50)return;
-
-  const w=Math.min(aw,ah*a),h=w/a;
-  g.style.width=Math.floor(w)+'px';
-  g.style.height=Math.floor(h)+'px';
-  g.style.setProperty('--bh',Math.floor(h)+'px');
-  g.style.left=Math.round(insetL+(aw-w)/2)+'px';
-  g.style.top=Math.round(insetT+(ah-h)/2)+'px';
+  const g=$('#guide'),sf=$('#safe');
+  if(!g||!sf||!$('#booth').classList.contains('on'))return;
+  const a=parseFloat(g.dataset.a)||1.3333,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  /* garis panduan: kawasan yang kekal dalam gambar akhir selepas dipotong ikut tetingkap bingkai */
+  const w=Math.min(vw,vh*a),h=w/a;
+  sf.style.width=Math.floor(w)+'px';sf.style.height=Math.floor(h)+'px';
+  sf.style.left=Math.round((vw-w)/2)+'px';sf.style.top=Math.round((vh-h)/2)+'px';
+  sf.classList.toggle('off',!cfg.guide||(Math.abs(w-vw)<6&&Math.abs(h-vh)<6));
+  g.style.setProperty('--bh',Math.round(Math.min(vw,vh)*.95)+'px');
 }
-window.addEventListener('resize',()=>requestAnimationFrame(fitStage));
-window.addEventListener('orientationchange',()=>setTimeout(()=>{fitStage();setTimeout(fitStage,250)},250));
-if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>requestAnimationFrame(fitStage));
+window.addEventListener('resize',fitStage);window.addEventListener('orientationchange',()=>setTimeout(fitStage,200));
 
 /* ---------- chips ---------- */
 function chips(el,items,get,set,render){
@@ -448,9 +428,9 @@ function grab(src,sw,sh,mirror){
 function grabVideo(){
   const sw=vid.videoWidth,sh=vid.videoHeight;
   if(!sw||!sh)return grab(vid,800,600,facing==='user');
-  const a=winAspect(shots.length),M=1280,mirror=facing==='user';
-  const cw0=a>=1?M:Math.round(M*a),ch0=a>=1?Math.round(M/a):M;
+  const M=1280,mirror=facing==='user';
   const vr=vid.getBoundingClientRect(),gr=$('#guide').getBoundingClientRect();
+  const A=gr.width/gr.height,cw0=A>=1?M:Math.round(M*A),ch0=A>=1?Math.round(M/A):M;
   const k=Math.max(vr.width/sw,vr.height/sh);
   let ox=(gr.left+gr.width/2)-(vr.left+vr.width/2);const oy=(gr.top+gr.height/2)-(vr.top+vr.height/2);
   if(mirror)ox=-ox;
@@ -769,6 +749,7 @@ function enterAdmin(){show('admin');renderAdminList()}
 function msg(t,ok){const m=$('#aMsg');m.textContent=t||'';m.style.color=ok?'#8be28b':'#ff8aa8'}
 chips($('#aLayouts'),Object.keys(LAYOUTS).map(k=>[k,LAYOUTS[k].label]),()=>cfg.layout,v=>{cfg.layout=v;saveSettings();renderSummary();if(adm.work)drawPrev()},layRender);
 chips($('#aDelays'),[[3,'3 saat'],[5,'5 saat'],[10,'10 saat'],[0,'Tiada']],()=>cfg.delay,v=>{cfg.delay=v;saveSettings();renderSummary()});
+chips($('#aGuide'),[[false,'Sembunyi'],[true,'Tunjuk']],()=>cfg.guide,v=>{cfg.guide=v;saveSettings()});
 chips($('#aFacing'),[['user','Depan (selfie)'],['environment','Belakang']],()=>facing,v=>{facing=v;saveSettings()});
 $('#aBack').onclick=()=>show('setup');
 $('#aDone').onclick=()=>{saveSettings();renderSummary();renderSlots();show('setup')};
