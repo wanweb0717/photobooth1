@@ -99,16 +99,20 @@ input[type=text],input[type=password]{flex:1;min-width:0;width:100%;background:v
 #result .top{margin-bottom:6px;flex:none}
 #result .rgrid{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 #result .rleft{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden}
-#result .rw{margin:0;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-#result .rright{flex:none;display:flex;flex-direction:column;min-height:0;max-height:42%}
+#result .rw{margin:0;position:absolute;inset:14px 10px;display:flex;align-items:center;justify-content:center}
+#result .rright{flex:none;display:flex;flex-direction:column;min-height:0;max-height:34%}
+#result .hint{display:none}
+#result h2{margin:8px 0 4px;font-size:12px}
+#result .tray button{width:44px;height:44px;font-size:24px}
+#result .rgrid{gap:4px}
 #result .rscroll{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
 #result .ract{flex:none;display:flex;gap:10px;flex-wrap:wrap;padding-top:8px}
 #result .ract .btn{flex:1 1 150px;margin:0;padding:14px}
 #result .ract .note{flex:1 0 100%;margin:0}
 @media (orientation:landscape){
-  #result .rgrid{flex-direction:row;gap:24px;align-items:stretch}
-  #result .rleft{flex:1 1 0;width:0}
-  #result .rright{flex:none;width:440px;max-width:42vw;min-width:0;max-height:none;justify-content:center}
+  #result .rgrid{flex-direction:row;gap:28px;align-items:stretch;justify-content:center}
+  #result .rleft{flex:0 1 46vw;width:46vw}
+  #result .rright{flex:none;width:380px;max-width:36vw;min-width:0;max-height:none;justify-content:center}
   #result .rscroll{flex:0 1 auto}
   #result .ract{flex-direction:column}
   #result .ract .btn{flex:none}
